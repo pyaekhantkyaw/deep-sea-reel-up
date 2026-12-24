@@ -2,8 +2,7 @@ require_relative '../fishing_line'  # we loaded the fishing_line file to reuse h
 
 class CollisionSystem 
   def first_collision(fishing_line, spawn_manager)
-    return nil unless fishing_line.descending?  # check collisions ONLY when hook goes down
-    #will immediately return if the line is not dropping -- no fish then pull up back.
+    return nil unless fishing_line.descending?  # check collisions ONLY when hook goes down 
 
     #if any pat of the fish were tocuhed, it will detect 
     #Create the hook's collision rectangle so any fish overlapping it can be caught
@@ -23,32 +22,28 @@ class CollisionSystem
 
   collisions = []  #array storing collided fish 
 
-  #will find the highest object on the scrren that touched the hook. 
-  spawn_manager.each_item do |item| #will look at every spawned object one by one 
+  spawn_manager.each_item do |item|
       next unless overlaps?(
         hook_left, hook_top, hook_right, hook_bottom, item
-      ) #checking if the hook touch any of that area
+      )
 
-      collisions << item #if touched then it stored inside the collision 
+      collisions << item
     end 
-    collisions.min_by { |item| item.y } #pick the top-most hit: look at the touching item and return smallest value, 
-  
+    collisions.min_by { |item| item.y }
   end 
 
   private # methods below only can only be used inside this class 
 
-  def overlaps?(left, top, right, bottom, item) #AABB axis-aligned bounding box collision detection algorithm
-    #Calculating the boundaries of the fish rectangle
+  def overlaps?(left, top, right, bottom, item)
     #calcualting the fish boundary 
     item_right = item.x + item.width 
     item_bottom = item.y + item.height 
 
     #Checks whether the hook rectangle overlaps the fish rectangle. 
     #If all four conditions are true, a collision is detected and the fish is caught.
-
-    left < item_right &&  #the hook left edge isn't too far to the left of the fish 
-      right > item.x &&  #the hook right edge isn't too far to the right of the fish
-      top < item_bottom &&  #the hook top edge isn't too far above the fish
-      bottom > item.y  #the hook bottom edge isn't too far below the fish
+    left < item_right && 
+      right > item.x && 
+      top < item_bottom && 
+      bottom > item.y 
   end 
 end 

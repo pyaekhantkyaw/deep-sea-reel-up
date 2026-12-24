@@ -69,8 +69,7 @@ class RowItem
   end
 
   def self.style_for(type) 
-    STYLES.fetch(type)   #fetch for safetly purpose & error avoid 
-    #.fetch will retrieve the value by key from the hash, if it does not exist, it will raise a KeyError, which is safer than returning nil.
+    STYLES.fetch(type)   #fetch for safetly purpose & error avoid
   end 
 
   def move(frame_scale) # moving object x axis across screen 

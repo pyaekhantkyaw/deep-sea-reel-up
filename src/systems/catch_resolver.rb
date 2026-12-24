@@ -3,16 +3,16 @@ class CatchResolver
   Result = Struct.new(
     :caught, :message, :game_over,
     keyword_init: true
-  ) #to ensure a strict schema 
+  )
 
   #set-up the fixed price and chances 
   FISH_REWARDS = {
     small_fish: {
-      xp: 2, score: 10, coins: 1, health: 1,
+      xp: 2, score: 10, coins: 0, health: 0,
       label: "Small fish"
     },
     medium_fish: {
-      xp: 10, score: 25, coins: 2, health: 2,
+      xp: 10, score: 25, coins: 0, health: 2,
       label: "Medium fish"
     },
     rare_fish: {
@@ -26,7 +26,7 @@ class CatchResolver
   }.freeze
 
   SUPER_FISH_CHANCES = {
-    1 => 0.10,
+    1 => 0.20,
     2 => 0.50,
     3 => 1.00
   }.freeze
@@ -83,7 +83,7 @@ class CatchResolver
       player.lure_level, 0.10
     )
 
-    rand >= chance #like spliting the coin random chances 
+    rand >= chance
   end
 
   private

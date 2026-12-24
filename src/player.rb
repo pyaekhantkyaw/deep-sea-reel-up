@@ -3,7 +3,7 @@ class Player
   MAX_EQUIPMENT_LEVEL = 3
 
   attr_reader :health, :score, :xp, :coins, :diamonds, :lure_level, :rod_level, :boat_style_level   #accessing these to read only value 
-  #attr_reader for the data integrity rule 
+
   def initialize 
     @health = MAX_HEALTH 
     @score = 0 
@@ -63,7 +63,7 @@ class Player
   # Upgrade lure and rod up to a maximum level of 3  (not include triggers)
   def upgrade_lure 
     return false if @lure_level >= MAX_EQUIPMENT_LEVEL 
-    #return false so the shop will know the update was fail 
+
     @lure_level += 1 
     true
   end 

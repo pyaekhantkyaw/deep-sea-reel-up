@@ -1,15 +1,14 @@
 require 'gosu'
 
 class FishingLine
-  #constants 
-  FRAME_DURATION_MS = 1000.0 / 60.0 #a smooth 60 fps
+  FRAME_DURATION_MS = 1000.0 / 60.0
 
   # Initial movement settings, to be tuned through testing.
-  DEFAULT_DESCENT_SPEED = 8.5 #pixels per frame, 7.2 * 60 = 432 pixels per second
-  DEFAULT_RETRIEVAL_SPEED = 7.0 #pixels per frame, 5.8 * 60 = 348 pixels per second
+  DEFAULT_DESCENT_SPEED = 7.2
+  DEFAULT_RETRIEVAL_SPEED = 5.8
 
-  HOOK_WIDTH = 8 #pixels
-  HOOK_HEIGHT = 10 #pixels
+  HOOK_WIDTH = 8
+  HOOK_HEIGHT = 10
 
   #value for shop 
   ROD_SPEED_MULTIPLIERS = {
@@ -27,12 +26,10 @@ class FishingLine
     descent_speed: DEFAULT_DESCENT_SPEED, #speed moving downward 
     retrieval_speed: DEFAULT_RETRIEVAL_SPEED #speed moving upward
   )
-  #position setup for the hook
     @anchor_x = anchor_x.to_f #auto changing to the decimal 
     @anchor_y = anchor_y.to_f
     @bottom_y = bottom_y.to_f
 
-    #remeber the starting position of the hook 
     @hook_x = @anchor_x
     @hook_y = @anchor_y
     
@@ -55,23 +52,22 @@ class FishingLine
 
     @hook_y = @anchor_y 
     @previous_hook_y = @hook_y  #ensure the starting position to be here before it moves
-    @caught_item = nil #clear any old caught fish
-    @state = :descending #changing to the descending state to move down the hook
-    @completed_item = nil #wipe out the fish the hook has already caught and pulled up to the boat.
+    @caught_item = nil
+    @state = :descending
+    @completed_item = nil 
     true
   end
 
-  # Advance the fishing line according to elapsed time which is 60 fps.
+  # Advance the fishing line according to elapsed time.
   def update(elapsed_ms)
     return if idle?  #will do nth if the hook is idle  same as if idle? return end 
 
     @previous_hook_y = @hook_y
 
-    #delta time multipler to make the hook move at a consistent speed regardless of frame rate
-    frame_scale = elapsed_ms.to_f / FRAME_DURATION_MS  # if game run smooth, then 1.0 speed : if lag then 33.33 ms and then frame scale is 2.0 
-    frame_scale = [[frame_scale, 0.0].max, 5.0].min  #force to stay between 0.0 and 5.0 to avoid extreme values that could cause the hook to move too fast or too slow.
+    frame_scale = elapsed_ms.to_f / FRAME_DURATION_MS
+    frame_scale = [[frame_scale, 0.0].max, 5.0].min  #limint the frame_scale between 0 and 5 
 
-    case @state #track the stat
+    case @state
     when :descending
       update_descent(frame_scale)
     when :retrieving
@@ -186,7 +182,7 @@ class FishingLine
 
   def position_caught_item
     return unless @caught_item  
-    #if nth was caught then do nth, if fish was caught then move the fish with the hook
+
     item_width = @caught_item.width || 36
     item_height = @caught_item.height || 18
 

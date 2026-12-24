@@ -1,75 +1,42 @@
-#target to store the values,  and make round changes 
+# frozen_string_literal: true
 
-class ProgressionManager 
-  VICTORY_XP = 200 #original 1000 
+class ProgressionManager
+  # Each threshold is the first XP value in the new round.
+  ROUND_THRESHOLDS = { 2 => 250, 3 => 500, 4 => 750 }.freeze
+  # Entering Round 5 immediately ends the trip in victory.
+  VICTORY_ROUND = ROUND_THRESHOLDS.keys.max + 1
+  VICTORY_XP = 1_000
 
-  ROUND_THRESHOLDS = { 
-    2 => 49,  #round2 begins after getting 249 
-    3 => 99, # 499
-    4 => 149   # 749 
-  }.freeze   #fixed the concept 
+  Event = Struct.new(:type, :round_number, :message, keyword_init: true)
 
-  Event = Struct.new( 
-    :type, :round_number, :message, 
-    keyword_init: true 
-  )
+  attr_reader :round_number
 
-  attr_reader :round_number 
+  def initialize
+    @round_number = 1
+  end
 
-  def initialize 
-    @round_number = 1 
-    @victory = false 
-  end 
+  def update(xp)
+    return [] if victory?
 
-  def update(xp)  #check the progess and uniform return type
-    return [] if @victory 
-
-    #victory takes priority over round changes.
-    if xp >= VICTORY_XP 
-      @victory  = true 
-
-      return [ 
-        Event.new(
-          type: :victory, 
-          round_number: @round_number, 
-          message: "Congratulations, You have mastered the game! Thanks for playing. "
-        )
-      ]
-    end 
-
-    target_round = round_for_xp(xp)
-    #Progression never moves backwards after an XP penalty. 
-    if target_round > @round_number 
-      @round_number = target_round
-
-      return [
-        Event.new(
-          type: :round_changed,
-          round_number: @round_number,
-          message: "Round #{@round_number} unlocked!"
-        )
-      ]
+    # A catch can take the player past the finish line in one go.
+    if xp >= VICTORY_XP
+      @round_number = VICTORY_ROUND
+      return [Event.new(type: :victory, round_number: @round_number,
+                        message: "Round #{@round_number} reached! You win!")]
     end
 
-    [] #empty array cayse the caller can safely iterate over the return value with .each every frame without needing if events!=nil
-  end 
+    # XP penalties never take away an unlocked round.
+    previous_round = @round_number
+    ROUND_THRESHOLDS.each do |round, threshold|
+      @round_number = round if round > @round_number && xp >= threshold
+    end
+    return [] if @round_number == previous_round
 
-  def victory?  #will tell whether player has completed the game 
-    @victory 
-  end 
+    [Event.new(type: :round_changed, round_number: @round_number,
+               message: "Round #{@round_number} unlocked!")]
+  end
 
-  private 
-
-  def round_for_xp(xp)
-    if xp >= ROUND_THRESHOLDS[4]
-      4
-    elsif xp >= ROUND_THRESHOLDS[3]
-      3
-    elsif xp >= ROUND_THRESHOLDS[2]
-      2 
-    else 
-      1 
-    end 
-  end 
-end 
-    
+  def victory?
+    @round_number == VICTORY_ROUND
+  end
+end

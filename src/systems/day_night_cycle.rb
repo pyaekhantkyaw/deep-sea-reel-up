@@ -1,7 +1,7 @@
 
 class DayNightCycle
-  DAY_DURATION_MS = 120_000 #original 120,000
-  NIGHT_DURATION_MS = 60_000  # =60000
+  DAY_DURATION_MS = 120_000 #120
+  NIGHT_DURATION_MS = 60_000  #6 
 
   def initialize
     @is_day = true

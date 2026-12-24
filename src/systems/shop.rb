@@ -1,128 +1,87 @@
-#upgrade systems go 
-# rod --> coins --> level2( 10 ) -->  level3 ( 25 )
-# lure --> coins --> level2 ( 10 ) --> level3 ( 25 )
-#boat appearance -- > diamonds --> level 2 ( 1 ) -- > level 3 ( 3 ) 
+# frozen_string_literal: true
 
-
-#the shop will be accessible using  "S" KEY 
-# WILL pause the game while open 
-class Shop 
-
+class Shop
   Result = Struct.new(
-    :success, :message, :upgrade_type, :level, 
-    keyword_init: true 
+    :success, :message, :upgrade_type, :level,
+    keyword_init: true
   )
 
-  UPGRADES = { 
+  UPGRADES = {
     rod: {
-      label: "Fishing rod" , 
-      currency: :coins, 
-      level_reader: :rod_level, 
-      upgrade_method: :upgrade_rod, 
-      costs: { 2 => 10, 3 => 25 }
-    }, 
-
-    lure: { 
-      label: "Lure", 
+      label: "Fishing rod",
       currency: :coins,
-      level_reader: :lure_level, 
-      upgrade_method: :upgrade_lure, 
-      costs: { 2 => 10, 3 => 25}
-    }, 
+      level_reader: :rod_level,
+      upgrade_method: :upgrade_rod,
+      costs: { 2 => 10, 3 => 25 }
+    },
 
-    boat: { 
-      label: "Boat Appearance", 
-      currency: :diamonds, 
-      level_reader: :boat_style_level, 
-      upgrade_method: :upgrade_boat_style, 
+    lure: {
+      label: "Lure",
+      currency: :coins,
+      level_reader: :lure_level,
+      upgrade_method: :upgrade_lure,
+      costs: { 2 => 10, 3 => 25 }
+    },
+
+    boat: {
+      label: "Boat Appearance",
+      currency: :diamonds,
+      level_reader: :boat_style_level,
+      upgrade_method: :upgrade_boat_style,
       costs: { 2 => 1, 3 => 3 }
     }
-  }.freeze 
+  }.freeze
+
+  def level_for(player, upgrade_type)
+    player.public_send(UPGRADES.fetch(upgrade_type)[:level_reader])
+  end
 
   def next_cost(player, upgrade_type)
     config = UPGRADES[upgrade_type]
-    return nil unless config 
+    return nil unless config
 
-    current_level = player.public_send(
-      config[:level_reader]
-    )
-    config[:costs][current_level + 1 ] 
-  end 
+    config[:costs][level_for(player, upgrade_type) + 1]
+  end
 
-  def currency_for(upgrade_type) 
-    config = UPGRADES[upgrade_type] 
-    config && config[:currency] 
-  end 
-
-  def purchase(player, upgrade_type) 
+  def currency_for(upgrade_type)
     config = UPGRADES[upgrade_type]
-    
-    puts config.inspect  #debugging check point must redelect those pust back 
-  
-    return failure("Unknown upgrade", upgrade_type) unless config 
+    config && config[:currency]
+  end
 
-    current_level = player.public_send(
-      config[:level_reader]
-    )
-    next_level = current_level + 1 
-    cost = config[:costs][next_level] #shop will know it reached max 
+  def purchase(player, upgrade_type)
+    config = UPGRADES[upgrade_type]
+    return failure("Unknown upgrade", upgrade_type) unless config
 
-    if cost.nil? 
-      return failure( 
-        "#{config[:label]} is already at maximum level", 
-        upgrade_type 
-      )
-    end 
+    cost = next_cost(player, upgrade_type)
+    return failure("#{config[:label]} is already at maximum level", upgrade_type) unless cost
 
-    paid = case config[:currency] 
-            when :coins 
-              player.spend_coins(cost)
-            when :diamonds 
-              player.spend_diamonds(cost)
-            else 
-              false 
-            end 
-    unless paid 
-      return failure( 
-        "Not enough #{config[:currency]}", 
-        upgrade_type 
-      )
-    end 
-    
-    puts "Before: #{player.rod_level}"
-    upgraded = player.public_send( 
-      config[:upgrade_method] 
-    ) #dynamcally invokes a method on player using the symbol UPGRADES keeping pruchase DRY
-    puts "After: #{player.rod_level}"
+    currency = config[:currency]
+    balance = player.public_send(currency)
+    if balance < cost
+      shortfall = cost - balance
+      unit = shortfall == 1 ? currency.to_s.delete_suffix("s") : currency.to_s
+      return failure("You need #{shortfall} more #{unit} for this upgrade.", upgrade_type)
+    end
 
-    unless upgraded
-      #Refund if the upgrade could not be applied. 
-      if config[:currency] == :coins 
-        player.add_coins(cost)
-      else 
-        player.add_diamonds(cost)
-      end 
+    paid = currency == :coins ? player.spend_coins(cost) : player.spend_diamonds(cost)
+    return failure("Not enough #{currency}", upgrade_type) unless paid
 
-      return failure("Upgrade could not be applied", upgrade_type) 
-    end 
+    unless player.public_send(config[:upgrade_method])
+      # No purchase should consume currency if the level could not be applied.
+      currency == :coins ? player.add_coins(cost) : player.add_diamonds(cost)
+      return failure("Upgrade could not be applied", upgrade_type)
+    end
 
+    level = level_for(player, upgrade_type)
     Result.new(
-      success: true, 
-      message: "#{config[:label]} upgraded to level #{next_level}!", 
-      upgrade_type: upgrade_type, 
-      level: next_level 
+      success: true, message: "#{config[:label]} upgraded to level #{level}!",
+      upgrade_type: upgrade_type, level: level
     )
-  end 
+  end
 
-  private 
-  
-  def failure(message, upgrade_type) 
-    Result.new(
-      success: false, 
-      message: message, 
-      upgrade_type: upgrade_type, 
-      level: nil 
-    )
-  end 
-end 
-  
+  private
+
+  def failure(message, upgrade_type)
+    Result.new(success: false, message: message, upgrade_type: upgrade_type, level: nil)
+  end
+end

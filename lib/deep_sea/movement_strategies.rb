@@ -3,24 +3,24 @@
 module DeepSea
   class StraightSwim
     def update(item, frame_scale)
-      #item.x = horizontal position of the item,
-      # item.speed = Velocity & Direction,
-      #frame_scale = time elapsed since last update
       item.x += item.speed * frame_scale
     end
   end
 
   class DartingSwim
-    CRUISE_FRAMES = 54.0 #Duration of the cruising phase in frames
-    BURST_FRAMES = 10.0#Duration of the bursting phase in frames
-    BURST_MULTIPLIER = 1.8 #The speed multiplier during the bursting phase
+    CRUISE_FRAMES = 54.0 #reference frames
+    BURST_FRAMES = 10.0
+    BURST_MULTIPLIER = 1.8
 
     def initialize
       @phase = :cruising
       @elapsed_frames = 0.0
     end
 
-    def update(item, frame_scale)
+    #same update method but different reaction 
+    #straight swim move continously at the normal speed 
+    #daring swim alterantes betweeen normal speed and faster brusts.
+    def update(item, frame_scale) #polymorphism example to remeber 
       @elapsed_frames += frame_scale
       change_phase_if_needed
 
@@ -37,14 +37,14 @@ module DeepSea
     private
 
     def change_phase_if_needed
-      loop do # for the infinite loop, to keep checking and stop when hits break 
+      loop do
         duration = if @phase == :cruising
                      CRUISE_FRAMES
                    else
                      BURST_FRAMES
                    end
 
-        break if @elapsed_frames < duration # check if stopwatch has reacher the target. 
+        break if @elapsed_frames < duration
 
         @elapsed_frames -= duration
 
@@ -57,3 +57,17 @@ module DeepSea
     end
   end
 end
+
+
+#calculation 
+#darting swim cycle. is 54 frame nroaml and 20 brust 
+#with cursing 1x speed, brust mean 1.8 speed 
+##base speed of 1.8 and frame_scale = 1 
+# item.x += item.speed * frame_scale 
+# 10 + 1.8 x 1 = 11.8 (cursing)
+# 10 x 1.8 x 1 = 3.24 (move 3.24 pixels in that update rather than 1.8)
+
+# if 54 crusiing frame have elapsed, swtichs to brusting 
+# subtract the completed phase duration from @elapsed_frames. 
+# after 10 brust frames, swtiches back to :curising 
+# cycle repeats 
