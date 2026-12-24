@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+._*
+
+# Editor settings and generated Ruby tooling
+.ruby-lsp/
+.vscode/
+.idea/
+.bundle/
+vendor/bundle/
+
+# Local logs and project archives
+*.log
+*.zip
